@@ -1,0 +1,16 @@
+{
+  "samples": [
+    {
+      "display_name": "정상 시험 샘플",
+      "expected_label": 0,
+      "file_name": "normal-01.jpg",
+      "id": "normal-01"
+    },
+    {
+      "display_name": "불량 시험 샘플",
+      "expected_label": 1,
+      "file_name": "defect-01.jpg",
+      "id": "defect-01"
+    }
+  ]
+}
