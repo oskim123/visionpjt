@@ -1,0 +1,43 @@
+{
+  "brightness": {
+    "histogram_bins": 16,
+    "histogram_range": [
+      0.0,
+      1.0
+    ],
+    "statistics": [
+      "mean",
+      "standard_deviation",
+      "p0",
+      "p10",
+      "p25",
+      "p50",
+      "p75",
+      "p90",
+      "p100"
+    ]
+  },
+  "hog": {
+    "block_cells": [
+      2,
+      2
+    ],
+    "cell_size_pixels": 8,
+    "gradient": "numpy.gradient",
+    "magnitude_interpolation": "linear between adjacent orientation bins",
+    "normalization": "L2 with epsilon 1e-6",
+    "orientation_bins": 9,
+    "orientation_range_radians": "[0, pi)"
+  },
+  "image": {
+    "grayscale": "Pillow ImageOps.grayscale",
+    "pixel_range": [
+      0.0,
+      1.0
+    ],
+    "resampling": "LANCZOS",
+    "resize_height": 64,
+    "resize_width": 160
+  },
+  "version": "hog-brightness-v1"
+}
