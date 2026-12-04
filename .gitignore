@@ -11,6 +11,7 @@ labels.csv
 uploads/
 tmp/
 logs/
+inspection_report.docx
 *.bmp
 models/*.joblib
 !models/kolektor_logistic_hog.joblib

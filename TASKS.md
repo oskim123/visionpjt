@@ -21,19 +21,19 @@
 
 ## 3단계 — FastAPI 추론 서버와 시험 예시
 
-- [x] **API 계약 및 서버:** FastAPI health/model-info/predict/sample/report endpoint와 서버를 구현했다.
+- [x] **API 계약 및 서버:** FastAPI health/model-info/predict/sample/report endpoint와 서버를 구현하고 로컬에서 실행했다.
 - [x] **공통 추론 경로:** 업로드와 시험 샘플이 공용 특징/저장 모델을 사용하며 추론 마스크 처리는 없다.
 - [x] **시험 샘플 목록 고정:** test 정답 클래스별 사전 정렬로 정상/불량 각 한 장을 선택했다.
 - [x] **표본 보안·유효성:** 10 MB 제한, 이미지 디코딩 오류와 표본 경로 검증을 구현했다.
-- [x] **API 통합 테스트:** 업로드/샘플 route와 오류, Gemini mock, Word route 테스트를 통과했다. 실제 모델을 이용한 로컬 서버 스모크 테스트는 별도 진행 중이다.
+- [x] **API 통합 테스트:** 실제 모델을 이용한 로컬 health/info/upload/sample 추론과 오류 경로, Gemini mock, Word route 테스트를 통과했다.
 
 ## 4단계 — HTML/CSS/JavaScript 사용자 화면
 
 - [x] **반응형 검사 화면:** 업로드/샘플/모델 결과 및 보고서 화면을 구현했다. 실제 viewport별 브라우저 확인은 미완료다.
 - [x] **웹캠/스마트폰 촬영:** `getUserMedia` 기반 전환·촬영·닫기와 오류 UI를 구현했다. 실제 장치 확인은 미완료다.
-- [ ] **카메라 자원 정리:** 모든 종료/전환 경로에서 `MediaStreamTrack.stop()`을 실행하는 브라우저 검사를 추가한다.
+- [x] **카메라 자원 정리:** 모의 `MediaStream` 브라우저 검사에서 닫기와 pagehide 시 모든 track이 ended되고 video 연결이 해제되는 것을 확인했다. 실기기 확인은 별도다.
 - [x] **교육용 안내:** 교육 모델/비확률 점수/품질 비보증 안내를 화면에 포함했다.
-- [ ] **브라우저 검증:** 데스크톱/모바일 레이아웃, 모바일 카메라, 권한 거부, 네트워크/입력 오류를 확인한다.
+- [ ] **브라우저 검증:** 로컬 UI, 375px viewport overflow, 고정 샘플/연습 초안/편집/검토/Word 흐름은 확인했다. 실기기 카메라, 권한 거부, 배포 및 전 경로 검증은 남았다.
 
 ## 5단계 — Gemini 보고 초안 및 Word
 
