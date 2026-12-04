@@ -11,8 +11,8 @@
 
 - 대상은 Windows 11, VS Code, Python 3.13이다.
 - 데이터는 `data/KolektorSDD/kosXX/*.jpg` 및 대응 `*_label.bmp`다. 라벨은 마스크에 0보다 큰 픽셀이 하나라도 있으면 불량(1), 아니면 정상(0)이다.
-- 현재 50개 그룹, 이미지/마스크 399쌍, 정상 347·불량 52다. `labels.csv`는 없다. 구현 단계에서 전체 데이터 재검증 후 차이를 문서화한다.
-- 기존 Streamlit/SVM 시제품과 그 모델은 요구사항과 다르다. 데이터/모델의 기존 산출물을 새 모델 또는 최종 test 성능이라고 주장하지 않는다.
+- 재검증 결과는 50개 그룹, 이미지/마스크 399쌍, 정상 347·불량 52다. 학습 스크립트가 실행될 때마다 인덱스를 다시 만들고 라벨을 검증한다.
+- 이전 `models/defect_classifier.joblib`은 legacy 산출물이며 새 LogisticRegression 모델이나 test 결과로 주장하지 않는다. 현재 모델은 `models/kolektor_logistic_hog.joblib`이다.
 
 ## 구현 규칙
 

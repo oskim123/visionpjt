@@ -1,6 +1,6 @@
 # 제품 요구사항 정의서: 제조 이미지 품질 검사 교육 웹앱
 
-- 상태: 계획 단계
+- 상태: 구현 진행 중 (로컬 모델 학습 및 API 테스트 완료; 브라우저/배포 검증 일부 미완료)
 - 작성일: 2026-12-04
 - 대상 환경: Windows 11, VS Code, Python 3.13
 - 제품 목적: KolektorSDD 금속 표면 이미지를 이용해 CPU에서 학습하는 정상/불량 기준 모델과 이를 체험하는 모바일 대응 웹앱 제공
@@ -15,11 +15,11 @@
 
 ### 확인한 현재 상태
 
-- `data/KolektorSDD` 아래에 `kos01`~`kos50` 그룹, JPG 399장, `_label.bmp` 마스크 399장이 있다.
-- 현재 마스크 규칙으로 확인한 이미지 라벨은 정상 347장, 불량 52장이다. 대부분 그룹은 8장이고 `kos21`은 7장이다.
-- `labels.csv`, Git 저장소 메타데이터, `.gitignore`는 현재 없다.
-- 기존 시제품은 Streamlit과 HOG/밝기 특징 기반 SVM이다. 그룹을 고려한 검증은 있지만 별도 시험 세트·시험 목록·재현 가능한 전체 평가 산출물은 없다.
-- 기존 모델 파일은 약 13.3 MB이다. 기존 시제품/모델은 새 요구사항의 결과로 간주하지 않는다.
+- `data/KolektorSDD` 아래 `kos01`~`kos50`의 JPG/마스크 399쌍을 재검증했다. 마스크 규칙 기준 정상 347장, 불량 52장이며 누락·중복 쌍과 크기 불일치는 없었다.
+- `train_model.py`로 `labels.csv`, seed 42의 split manifest, 모델, 전처리 규격, 평가 보고서와 오분류 목록을 생성했다. 분할은 train 279장/35그룹, validation 56장/7그룹, test 64장/8그룹이며 그룹 중복이 없다.
+- FastAPI, 브라우저 화면, 모의 API/학습 테스트가 구현됐다. 실제 Gemini 요청, 실제 카메라 장치 및 Vercel 배포 검증은 아직 수행하지 않았다.
+- 이전 시제품 모델 `models/defect_classifier.joblib`은 보존했으며 새 앱은 사용하지 않는다. 새 모델은 `models/kolektor_logistic_hog.joblib`이다.
+- 이 작업공간에는 Git 메타데이터가 없어 현재 코드의 GitHub 업로드 상태는 확인되지 않았다.
 
 ### 포함
 
@@ -87,18 +87,18 @@
 
 ## 6. 수용 기준
 
-- [ ] 제공된 이미지-마스크 쌍 전부가 CSV에 정확히 한 번 나타나며, CSV 라벨이 마스크 규칙과 일치한다.
-- [ ] train/validation/test 그룹 교집합이 각각 비어 있고, 분할 파일과 seed로 재현된다.
-- [ ] 학습/전처리/추론이 같은 특징 규격을 사용하며, scaler fit은 train에 한 번만 수행되고 validation/test는 transform만 수행한다.
-- [ ] LogisticRegression의 `class_weight`가 `balanced`이며 HOG와 밝기 특징을 사용한다.
-- [ ] 실제 validation 기반 threshold 결정 뒤 test를 평가하며 정확도, 불량 정밀도·재현율, 혼동행렬이 원시 예측에서 다시 계산된다. 시험 데이터 누수 검사를 통과한다.
-- [ ] 재학습 산출물에 분할 목록, 모델, 전처리 명세, 평가 결과가 모두 있고 모델 버전/threshold가 서로 맞는다.
+- [x] 제공된 이미지-마스크 쌍 전부가 CSV에 정확히 한 번 나타나며, CSV 라벨이 마스크 규칙과 일치한다.
+- [x] train/validation/test 그룹 교집합이 각각 비어 있고, 분할 파일과 seed로 재현된다.
+- [x] 학습/전처리/추론이 같은 특징 규격을 사용하며, scaler fit은 train에 한 번만 수행되고 validation/test는 transform만 수행한다.
+- [x] LogisticRegression의 `class_weight`가 `balanced`이며 HOG와 밝기 특징을 사용한다.
+- [x] 실제 validation 기반 threshold 결정 뒤 test를 평가하며 정확도, 불량 정밀도·재현율, 혼동행렬이 원시 예측에서 다시 계산된다. test에서 64장 평가, 혼동행렬 분모 합과 오분류 파일 행 수를 확인했다.
+- [x] 재학습 산출물에 분할 목록, 모델, 전처리 명세, 평가 결과가 모두 있고 모델 버전/threshold가 서로 맞는다.
 - [ ] 업로드, 고정 시험 샘플, PC/스마트폰 촬영이 같은 모델로 실제 추론하고, 원본 사진 표시와 점수/판정 확인이 가능하다.
-- [ ] 고정 샘플 목록은 예측 결과가 아니라 미리 선언된 split·라벨·정렬 규칙으로 결정되고, 오분류 샘플도 그대로 포함된다.
-- [ ] 카메라 닫기/화면 이탈 시 트랙이 해제되고 HTTPS/권한 오류가 안내된다.
-- [ ] Gemini 요청 본문에는 검사 결과·제품명·메모만 있고 사진/마스크/파일 경로가 없다. 키가 브라우저 저장소·URL·로그·보고서에 남지 않으며 삭제가 동작한다.
-- [ ] 키 없음/AI 비활성은 명시적 연습 템플릿, 실제 Gemini 성공은 AI 초안, API 실패는 실패 UI로 구분된다. 실패를 템플릿 성공처럼 표시하지 않는다.
-- [ ] 검토 전 Word 다운로드는 거부되고, 수정·검토 완료 후 사용자 편집 내용이 포함된 Word 파일을 내려받는다.
+- [x] 고정 샘플 목록은 예측 결과가 아니라 미리 선언된 test 라벨·정렬 규칙으로 결정되고, 오분류 샘플도 그대로 포함된다.
+- [ ] 카메라 닫기/화면 이탈 시 트랙이 해제되고 HTTPS/권한 오류가 안내된다. 코드에 정리 로직이 있으나 실제 브라우저/장치 검증은 미완료다.
+- [ ] Gemini 모의 요청 본문은 허용된 텍스트뿐임을 테스트했다. 브라우저 저장소 미사용과 키 삭제는 구현했으나 실제 브라우저 확인은 미완료다.
+- [x] 연습 템플릿, Gemini 응답, Gemini 요청 실패를 구분하며 모의 429 실패가 성공 draft를 반환하지 않는 테스트를 통과했다. live Gemini 호출은 미실시다.
+- [x] 검토 전 Word 다운로드 거부 및 검토 완료 편집 내용의 `.docx` 생성 테스트를 통과했다.
 - [ ] 모바일 레이아웃과 GitHub/Vercel 배포가 실제 빌드/헬스 확인으로 검증된다. 배포 파일에 전체 데이터셋이 포함되지 않는다.
 - [ ] 화면, Word, README에 금속 표면 교육 모델이며 임의 제품의 품질을 보증하지 않는다는 안내가 있다.
 
@@ -108,4 +108,4 @@
 - [Gemini API 가격/무료 티어](https://ai.google.dev/gemini-api/docs/pricing): 제한된 모델 접근과 무료 입력·출력을 안내하지만 무료 티어별 요청 한도는 계정/모델/시점에 맞춰 구현 직전에 다시 확인해야 함.
 - [Gemini API 키](https://ai.google.dev/gemini-api/docs/api-key): API 인증 키와 계정/프로젝트 관리 절차. 키는 애플리케이션 사용자 소유이며 서버 저장 금지 원칙 적용.
 - [Gemini `generateContent` API](https://ai.google.dev/api/generate-content/generate-content): `POST https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`.
-- [Vercel FastAPI 배포](https://vercel.com/docs/frameworks/backend/fastapi): Python 런타임의 FastAPI 배포와 정적 자산 연결 절차. 배포 시 런타임과 리소스 한계를 재검증.
+- [Vercel FastAPI 배포](https://vercel.com/docs/frameworks/backend/fastapi): 루트 `app.py`의 FastAPI 인스턴스를 지원한다. Python 버전 문서는 3.13을 지원 대상으로 표시한다. 실제 프로젝트 배포와 리소스 한계는 아직 검증하지 않았다.
